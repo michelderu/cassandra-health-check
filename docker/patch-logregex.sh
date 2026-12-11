@@ -68,7 +68,7 @@ needle = """                val potentialRegex = logbackPattern
 replacement = """                val potentialRegex = logbackPattern
                     .replace("%-5level", "(\\\\w+)")
                     .replace("[%thread]", "\\\\[.*?]")
-                    .replace(Regex(\"\"\"%date\\\\{[^}]*}\"\"\"), \"(\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2},\\\\d+)\")
+                    .replace(Regex(\"\"\"%date\\{\"[^}]*}\"\"\"), \"(\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2},\\\\d+)\")
                     .replace("%date{ISO8601}", "([^,]*),\\\\d*")"""
 
 if needle not in text:
