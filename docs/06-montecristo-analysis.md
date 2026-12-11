@@ -72,6 +72,16 @@ This:
 - Writes results to `./ds-discovery/docker-lab/`
 - Starts Hugo on **http://localhost:1313**
 
+### Example — OpsCenter diagnostic bundle
+
+Montecristo natively supports OpsCenter bundles (`reorg_opscenter.sh`), but only as a **`.tar.gz`** (`<bundle>/nodes/<ip>/…`), not an unpacked folder. Point `ARTIFACTS_DIR` at the directory holding the tarball:
+
+```bash
+./scripts/analyze.sh run ISSUE_ID ./diags   # contains diagnostics_-_<ts>.tar.gz
+```
+
+Expect "file not found" entries under *Report Generation Errors* for data OpsCenter does not collect (`sysctl`, `lscpu`, `ps-aux`, `limits.conf`, `ntpq`, etc.) and empty JMX metrics (no `metrics.jmx`/`jmx_dump.json`). Treat the related infrastructure, NTP and thread-pool findings as unverified.
+
 ### Example — encrypted artifacts
 
 ```bash

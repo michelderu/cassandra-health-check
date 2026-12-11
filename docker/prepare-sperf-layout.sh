@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Stage ds-collector tarballs for sperf. OUT_DIR must contain only nodes/ (sperf walks all of -d).
+# Stage diagnostics for sperf. OUT_DIR must contain only nodes/ (sperf walks all of -d).
+# Supported inputs:
+#   - ds-collector:  <host>_artifacts_<ts>/ dirs or *.tar.gz (converted to the nodes/ layout)
+#   - OpsCenter:     <bundle>/nodes/<ip>/... dirs or a *.tar.gz of one (already the nodes/ layout; mirrored as-is)
 set -euo pipefail
 
 ARTIFACTS_DIR="${1:?artifacts directory required}"
@@ -37,6 +40,38 @@ link_node() {
   link_if_present "${artifact_dir}/conf/jvm.options" "jvm.options"
 }
 
+# OpsCenter diagnostic bundles already use the nodes/<ip>/ layout sperf expects.
+# Accepts <parent>/nodes or <parent>/<bundle>/nodes. Mirrors the tree with real
+# directories and symlinked files (GNU cp -s) so the read-only input mount is untouched.
+# Only nodes/ is staged; opscenterd/ and cluster_info.json are skipped (sperf walks all of -d).
+collect_opscenter_from_dir() {
+  local parent="$1"
+  local nodes_dir=""
+  local candidate
+
+  shopt -s nullglob
+  if [[ -d "${parent}/nodes" ]]; then
+    nodes_dir="${parent}/nodes"
+  else
+    for candidate in "${parent}"/*/nodes; do
+      if [[ -d "${candidate}" ]]; then
+        nodes_dir="${candidate}"
+        break
+      fi
+    done
+  fi
+  shopt -u nullglob
+
+  [[ -n "${nodes_dir}" ]] || return 1
+  [[ -n "$(ls -A "${nodes_dir}" 2>/dev/null)" ]] || return 1
+
+  nodes_dir="$(cd "${nodes_dir}" && pwd)"
+  mkdir -p "${OUT_DIR}/nodes"
+  cp -rs "${nodes_dir}/." "${OUT_DIR}/nodes/"
+  echo "Detected OpsCenter diagnostic bundle: ${nodes_dir}" >&2
+  return 0
+}
+
 collect_from_dir() {
   local parent="$1"
   local found=0
@@ -70,10 +105,14 @@ if [[ -d "${ARTIFACTS_DIR}/extracted" ]] && collect_from_dir "${ARTIFACTS_DIR}/e
   :
 elif collect_from_dir "${ARTIFACTS_DIR}"; then
   :
+elif collect_opscenter_from_dir "${ARTIFACTS_DIR}"; then
+  :
 else
   extract_tarballs
-  if ! collect_from_dir "${STAGE_DIR}"; then
-    echo "No ds-collector artifacts found in ${ARTIFACTS_DIR}" >&2
+  if collect_from_dir "${STAGE_DIR}" || collect_opscenter_from_dir "${STAGE_DIR}"; then
+    :
+  else
+    echo "No ds-collector or OpsCenter diagnostic artifacts found in ${ARTIFACTS_DIR}" >&2
     exit 1
   fi
 fi

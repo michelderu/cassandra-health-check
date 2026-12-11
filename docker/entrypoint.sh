@@ -16,7 +16,8 @@ Usage:
 
 Modes:
   default   Montecristo on *.tar.gz, then sperf, then Hugo (unless skipped).
-  sperf     sperf only — reads ds-collector tarballs from ARTIFACTS_DIR.
+  sperf     sperf only — reads ds-collector tarballs/dirs, or an OpsCenter
+            diagnostic bundle (dir containing nodes/<ip>/, or a tarball of it).
 
 Arguments:
   ISSUE_ID            Folder name under DS_DISCOVERY_DIR.
@@ -45,7 +46,7 @@ run_sperf_reports() {
   local sperf_out="${base}/sperf"
 
   echo ""
-  echo "Running sperf on collector tarballs..."
+  echo "Running sperf on diagnostic artifacts..."
   /usr/local/bin/run-sperf.sh "${artifacts_dir}" "${sperf_out}" "${extracted_dir}"
 }
 

@@ -8,11 +8,19 @@ Official reference: [sperf user documentation](https://datastax-labs.github.io/s
 
 ---
 
-## Input: collector tarballs
+## Input: collector tarballs or OpsCenter bundles
 
 Point the container at the same directory as Montecristo: `*.tar.gz` from ds-collector (e.g. `./diagnostics/`).
 
 sperf expects a legacy `nodes/<hostname>/` tree internally. The image **extracts tarballs and stages that layout automatically** — you do not extract or install sperf on your laptop.
+
+**OpsCenter diagnostic bundles** (`<bundle>/nodes/<ip>/…`, plus `opscenterd/` and `cluster_info.json`) are already in that layout. Pass either the bundle folder itself or its parent folder (or a `.tar.gz` of it); only `nodes/` is staged:
+
+```bash
+./scripts/analyze.sh sperf ISSUE_ID ./diags/PTCMONPROD_Cluster-diagnostics-2026_12_01_15_04_18_UTC
+```
+
+Montecristo (default `run` mode) still requires ds-collector artifacts; use `sperf` mode for OpsCenter bundles.
 
 ---
 
