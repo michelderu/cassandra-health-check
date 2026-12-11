@@ -16,7 +16,7 @@ ARG MONTECRISTO_REF=main
 ARG SPERF_REF=v0.6.20
 ENV DEBIAN_FRONTEND=noninteractive \
     DS_DISCOVERY_DIR=/ds-discovery \
-    JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+    JAVA_HOME=/usr/lib/jvm/java-8-openjdk
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -32,6 +32,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     zip \
     && rm -rf /var/lib/apt/lists/*
+
+# Ubuntu installs the JDK under an arch-specific dir (amd64 or arm64); expose a stable path.
+RUN ln -sfn "$(ls -d /usr/lib/jvm/java-8-openjdk-* | head -n1)" /usr/lib/jvm/java-8-openjdk \
+    && "${JAVA_HOME}/bin/java" -version
 
 RUN pip3 install --no-cache-dir "git+https://github.com/datastax-labs/sperf.git@${SPERF_REF}"
 

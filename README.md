@@ -33,6 +33,13 @@ flowchart LR
 
 Prerequisites: Docker, diagnostic `*.tar.gz` from ds-collector.
 
+> **Memory:** the image build compiles Montecristo with Gradle and Kotlin, which needs more RAM than a small
+> container VM provides. On macOS the runtime (Podman, Docker Desktop, Colima) runs in a VM; with a 2 GiB VM
+> (the Podman default) the build fails with `Gradle build daemon disappeared unexpectedly` because the kernel
+> OOM-kills `java` (`podman machine ssh dmesg | grep -i "out of memory"`). 8 GiB is known to work. Raise it first, e.g.
+> `podman machine stop && podman machine set --memory 8192 && podman machine start`
+> (Docker Desktop: Settings → Resources → Memory).
+
 ```bash
 ./scripts/analyze.sh build
 ./scripts/analyze.sh run my-ticket-id ./diagnostics
